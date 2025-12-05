@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Full Screen Neon Clock</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* 1. Full Screen Layout */
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            background-color: #000;
+            margin: 0;
+            font-family: 'Orbitron', sans-serif;
+            overflow: hidden; /* Scrollbars gayab */
+            /* Background me thoda gradient effect */
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
+        }
+
+        /* 2. Responsive Clock Size (vmin use kiya hai taaki screen ke hisab se bada ho) */
+        .clock {
+            /* Screen ka 85% hissa cover karegi */
+            width: 85vmin; 
+            height: 85vmin;
+            border: 0.8vmin solid #222; /* Border size responsive */
+            border-radius: 50%;
+            position: relative;
+            /* Neon Glow Effect - Zada Bright */
+            box-shadow: 
+                0 0 20px rgba(0, 255, 255, 0.5), 
+                0 0 60px rgba(0, 255, 255, 0.3), 
+                inset 0 0 30px rgba(0, 255, 255, 0.2);
+            background: rgba(10, 10, 10, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Halki si animation breathing effect ke liye */
+            animation: pulse-glow 4s infinite alternate;
+        }
+
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 20px rgba(0, 255, 255, 0.5), 0 0 60px rgba(0, 255, 255, 0.3); }
+            100% { box-shadow: 0 0 40px rgba(0, 255, 255, 0.8), 0 0 100px rgba(0, 255, 255, 0.5); }
+        }
+
+        /* 3. Numbers (12, 3, 6, 9) */
+        .clock span {
+            position: absolute;
+            color: #0ff;
+            font-size: 6vmin; /* Font size bhi screen ke hisab se */
+            font-weight: bold;
+            text-shadow: 0 0 20px #0ff;
+            inset: 2vmin;
+            text-align: center;
+            transform: rotate(calc(var(--i) * 30deg));
+        }
+        
+        .clock span b {
+            display: inline-block;
+            transform: rotate(calc(var(--i) * -30deg));
+        }
+
+        /* 4. Center Dot */
+        .center-dot {
+            width: 3vmin;
+            height: 3vmin;
+            background: #fff;
+            border-radius: 50%;
+            position: absolute;
+            z-index: 10;
+            box-shadow: 0 0 20px #fff;
+        }
+
+        /* 5. Hands (Responsive Lengths) */
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom;
+            border-radius: 50px;
+            transform: translateX(-50%);
+            z-index: 5;
+        }
+
+        #hours {
+            width: 2vmin;
+            height: 25%; /* Clock ka 25% lamba */
+            background: #ff0055;
+            box-shadow: 0 0 15px #ff0055;
+        }
+
+        #minutes {
+            width: 1.5vmin;
+            height: 35%; /* Clock ka 35% lamba */
+            background: #0ff;
+            box-shadow: 0 0 15px #0ff;
+        }
+
+        #seconds {
+            width: 0.5vmin;
+            height: 42%; /* Clock ka 42% lamba */
+            background: #fff;
+            box-shadow: 0 0 20px #fff;
+        }
+
+        /* 6. Digital Display (Huge & Clear) */
+        .digital-time {
+            position: absolute;
+            bottom: 15%; /* Clock ke andar neeche */
+            color: #fff;
+            font-size: 5vmin; /* Bada Text */
+            letter-spacing: 0.5vmin;
+            text-shadow: 0 0 20px #0ff;
+            z-index: 2;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 1vmin 3vmin;
+            border-radius: 1vmin;
+            border: 0.2vmin solid #0ff;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="clock">
+        <span style="--i:12;"><b>12</b></span>
+        <span style="--i:3;"><b>3</b></span>
+        <span style="--i:6;"><b>6</b></span>
+        <span style="--i:9;"><b>9</b></span>
+
+        <div class="digital-time" id="digitalDisplay">12:00:00 AM</div>
+
+        <div id="hours" class="hand"></div>
+        <div id="minutes" class="hand"></div>
+        <div id="seconds" class="hand"></div>
+        
+        <div class="center-dot"></div>
+    </div>
+
+    <script>
+        function clockRotation() {
+            setInterval(function () {
+                var date = new Date();
+                var seconds = date.getSeconds();
+                var minutes = date.getMinutes();
+                var hours = date.getHours();
+
+                var secondsRotation = seconds * 6;
+                var minutesRotation = minutes * 6;
+                var hoursRotation = hours * 30 + minutes / 2;
+
+                $("#seconds").css("transform", "translateX(-50%) rotate(" + secondsRotation + "deg)");
+                $("#minutes").css("transform", "translateX(-50%) rotate(" + minutesRotation + "deg)");
+                $("#hours").css("transform", "translateX(-50%) rotate(" + hoursRotation + "deg)");
+
+                // Digital Time Logic
+                var ampm = hours >= 12 ? 'PM' : 'AM';
+                var dHours = hours % 12;
+                dHours = dHours ? dHours : 12; 
+                var dMinutes = minutes < 10 ? '0' + minutes : minutes;
+                var dSeconds = seconds < 10 ? '0' + seconds : seconds;
+                
+                $("#digitalDisplay").text(dHours + ":" + dMinutes + ":" + dSeconds + " " + ampm);
+            }, 1000);
+        }
+        clockRotation();
+    </script>
+</body>
+</html>
